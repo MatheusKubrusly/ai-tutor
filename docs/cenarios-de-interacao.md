@@ -7,7 +7,7 @@
 Cada cenário é a combinação de duas perguntas:
 
 1. **O que o Matheus quer?** Entender algo, fazer algo, estudar, revisar ou registrar.
-2. **Com que perfil de resposta, e quanto ele já domina?** O perfil combina a pressa e o interesse do momento e só muda com um sinal do Matheus (seção *Perfil de resposta*, em estudo); sem sinal, vale o método completo. Tarefa já dominada (feita sozinho 3 vezes, a última há menos de 30 dias), o Claude faz e explica.
+2. **Com que perfil de resposta, e quanto ele já domina?** O perfil combina a pressa e o interesse do momento e só muda com um sinal do Matheus (seção *Perfil de resposta*, decidida em 16/11); sem sinal, vale o método completo. Tarefa já dominada (feita sozinho 3 vezes, a última há menos de 30 dias), o Claude faz e explica.
 
 Cores na árvore: verde = coberto ou decidido; amarelo = proposta ou em estudo; vermelho = ninguém cobre (lacuna).
 
@@ -163,7 +163,7 @@ O Matheus pediu para explorar isso com calma, mais tarde (16/11). Ideia registra
 | Dúvida, com pressa | "Rápido: qual a diferença entre erro tipo I e II?" | O *Perfil de resposta* com pressa: resposta direta, com a dívida no nível que o assunto pede; é o mesmo mecanismo do modo **urgente** | Decidido |
 | Dúvida no meio de um estudo | Uma dúvida de fórmula durante um exercício | A dúvida fica na sessão em que nasceu (*Mapa de uso*); conceito já estudado vira revisão; fórmula pesada vai para um arquivo aberto na pré-visualização | Coberto |
 | Tarefa nova, com tempo | "Conectar a rede com autenticação no Hyprland" | Modo **como fazer** (regras): onde procurar, o Matheus monta, o Claude confere, receita no fim | Coberto |
-| Tarefa nova, com pressa | "Urgente: o Wi-Fi caiu antes da apresentação" | Modo **urgente** (regras): o Claude resolve, e a tarefa vira dívida | Coberto |
+| Tarefa nova, com pressa | "Urgente: o Wi-Fi caiu antes da apresentação" | O *Perfil de resposta* com pressa: o Claude resolve, explicando cada passo, com a dívida no nível que o assunto pede (no lugar do modo urgente com dívida única) | Decidido |
 | Tarefa já dominada | Um comando de git feito sozinho 3 vezes no mês | O Claude faz e explica (regras) | Coberto |
 | Escrever um texto | Um texto para um trabalho da faculdade | A skill `escrever-texto` (#1), com a escada de ajuda (seção *Escrever textos*) | Decidido |
 | Mensagem de commit ou issue | O commit de uma mudança no código | Um tipo de texto curto dentro da skill `escrever-texto`; na implementação acelerada, o Claude escreve | Decidido |
@@ -212,7 +212,7 @@ Linhas de estado, legendas e avisos que aparecem nas ferramentas do método. O M
 4. **Desenvolver código:** refinar as cinco situações, que ficaram como base.
 5. **Sinais:** a lista exata de palavras-chave e os nomes dos comandos (nas tarefas das regras definitivas, #3, e do plugin de estudo, #7).
 6. **Comportamento padrão por perfil:** validar a tabela skill por skill, na tarefa de cada skill, e preencher o que está "a definir".
-7. **Textos fixos:** revisar com calma o formato e o texto dos elementos da seção *Textos fixos*. Não é urgente; o estilo definitivo (#7) é o lugar natural para fixá-los.
+7. **Textos fixos:** revisar com calma o formato e o texto dos elementos da seção *Textos fixos*. Não é urgente; o estilo definitivo (#11) é o lugar natural para fixá-los.
 
 ## Já decidido nesta árvore (16/11)
 
