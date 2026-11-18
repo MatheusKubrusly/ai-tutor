@@ -45,8 +45,8 @@ const CONVERSAS = {
   inexistente: join(base, 'nao-existe.jsonl'),
 };
 
-function rodar(transcript_path, tool_name, tool_input, script = SCRIPT) {
-  const entrada = { session_id: 'teste', transcript_path, cwd: repositorio, hook_event_name: 'PreToolUse', tool_name, tool_input };
+function rodar(transcript_path, tool_name, tool_input, script = SCRIPT, cwd = repositorio) {
+  const entrada = { session_id: 'teste', transcript_path, cwd, hook_event_name: 'PreToolUse', tool_name, tool_input };
   const resultado = spawnSync(process.execPath, [script], {
     input: JSON.stringify(entrada),
     encoding: 'utf8',
@@ -194,6 +194,55 @@ test('o repositório é reconhecido pelo conteúdo, e não pelo nome da pasta', 
   const semNucleo = join(base, 'sem-nucleo', 'ai-tutor');
   mkdirSync(join(semNucleo, 'docs'), { recursive: true });
   assert.equal(decisao(CONVERSAS.area, 'Edit', { file_path: join(semNucleo, 'docs', 'plano-do-metodo.md') }), 'passa');
+});
+
+// Um repositório do método com git, um remoto falso (o papel do GitHub), um commit publicado e dois locais
+function repositorioComGit() {
+  const raiz = repositorioFalso('com-git');
+  const remoto = join(base, 'remoto.git');
+  const autor = { GIT_AUTHOR_NAME: 'Teste', GIT_AUTHOR_EMAIL: 'teste@exemplo.com', GIT_COMMITTER_NAME: 'Teste', GIT_COMMITTER_EMAIL: 'teste@exemplo.com' };
+  const git = (...argumentos) => {
+    const resultado = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...argumentos], {
+      cwd: raiz,
+      encoding: 'utf8',
+      env: { ...process.env, ...autor },
+    });
+    assert.equal(resultado.status, 0, resultado.stderr);
+  };
+  spawnSync('git', ['init', '--bare', '-q', remoto]);
+  git('init', '-q', '-b', 'main');
+  git('remote', 'add', 'origin', remoto);
+  for (const mensagem of ['primeiro', 'segundo', 'terceiro']) {
+    writeFileSync(join(raiz, `${mensagem}.md`), mensagem);
+    git('add', `${mensagem}.md`);
+    git('commit', '-q', '-m', mensagem);
+    if (mensagem === 'primeiro') git('push', '-q', 'origin', 'main');
+  }
+  return raiz;
+}
+
+test('fora da sessão principal, o git push é barrado nos repositórios do método', () => {
+  const comandos = ['git push', 'git push origin abc123:main', `git -C ${repositorio} push`, "bash -c 'git push'", 'git status && git push origin main'];
+  for (const command of comandos) {
+    assert.equal(decisao(CONVERSAS.area, 'Bash', { command }), 'deny', command);
+    assert.equal(decisao(CONVERSAS.semNome, 'Bash', { command }), 'deny', command);
+  }
+  assert.match(rodar(CONVERSAS.area, 'Bash', { command: 'git push' }).permissionDecisionReason, /só a sessão principal .* faz push.*Faça o commit sem push/);
+  const outroProjeto = join(base, 'outro-projeto');
+  mkdirSync(outroProjeto, { recursive: true });
+  assert.equal(decisao(CONVERSAS.area, 'Bash', { command: 'git push' }, SCRIPT, outroProjeto), 'passa');
+});
+
+test('na sessão principal, o git push pede aprovação e mostra os commits que vão subir', () => {
+  const raiz = repositorioComGit();
+  const tudo = rodar(CONVERSAS.principal, 'Bash', { command: 'git push origin main' }, SCRIPT, raiz);
+  assert.equal(tudo.permissionDecision, 'ask');
+  assert.match(tudo.permissionDecisionReason, /segundo/);
+  assert.match(tudo.permissionDecisionReason, /terceiro/);
+  assert.doesNotMatch(tudo.permissionDecisionReason, /primeiro/);
+  const parte = rodar(CONVERSAS.principal, 'Bash', { command: 'git push origin HEAD~1:main' }, SCRIPT, raiz);
+  assert.match(parte.permissionDecisionReason, /segundo/);
+  assert.doesNotMatch(parte.permissionDecisionReason, /terceiro/);
 });
 
 test('juntos, os dois ganchos pedem aprovação à sessão principal e negam às outras sessões', () => {
