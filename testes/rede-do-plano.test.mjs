@@ -56,9 +56,9 @@ function comecar() {
 const listar = (pasta) => (existsSync(join(PASTA_DA_REDE, pasta)) ? readdirSync(join(PASTA_DA_REDE, pasta)) : []);
 const desfeitos = () => listar('desfeitos').map((nome) => readFileSync(join(PASTA_DA_REDE, 'desfeitos', nome), 'utf8'));
 
-test('um comando que a leitura não pega e altera o plano é desfeito', () => {
+test('um comando que a leitura não pega (um script) e altera o plano é desfeito', () => {
   comecar();
-  const command = 'f=plano-do-metodo; bash -c "truncate -s 0 docs/$f.md"';
+  const command = 'bash altera-o-plano.sh';
   assert.equal(rodar(LEITURA, AREA, 'PreToolUse', 'Bash', { command }, 'toolu_leitura'), null);
   const resposta = comando(AREA, command, () => writeFileSync(PLANO, ''));
   assert.equal(readFileSync(PLANO, 'utf8'), 'plano original\n');

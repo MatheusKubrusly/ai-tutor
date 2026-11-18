@@ -177,6 +177,17 @@ test('no terminal, outros programas que alteram arquivos também são barrados',
   }
 });
 
+test('no terminal, as variáveis definidas no próprio comando não escapam', () => {
+  const barrados = [
+    'd=docs; rm "$d/plano-do-metodo.md"',
+    'd=docs && cp rascunho.md "$d"/plano-do-metodo.md',
+    'f=plano-do-metodo; bash -c "truncate -s 0 docs/$f.md"',
+  ];
+  for (const command of barrados) {
+    assert.equal(decisao(CONVERSAS.area, 'Bash', { command }), 'deny', command);
+  }
+});
+
 test('o repositório é reconhecido pelo conteúdo, e não pelo nome da pasta', () => {
   const clone = repositorioFalso('clone-com-outro-nome');
   assert.equal(decisao(CONVERSAS.area, 'Edit', { file_path: join(clone, 'docs', 'plano-do-metodo.md') }), 'deny');
