@@ -163,7 +163,7 @@ O Matheus pediu para explorar isso com calma, mais tarde (16/11). Ideia registra
 | Dúvida, com pressa | "Rápido: qual a diferença entre erro tipo I e II?" | O *Perfil de resposta* com pressa: resposta direta, com a dívida no nível que o assunto pede; é o mesmo mecanismo do modo **urgente** | Decidido |
 | Dúvida no meio de um estudo | Uma dúvida de fórmula durante um exercício | A dúvida fica na sessão em que nasceu (*Mapa de uso*); conceito já estudado vira revisão; fórmula pesada vai para um arquivo aberto na pré-visualização | Coberto |
 | Tarefa nova, com tempo | "Conectar a rede com autenticação no Hyprland" | Modo **como fazer** (regras): onde procurar, o Matheus monta, o Claude confere, receita no fim | Coberto |
-| Tarefa nova, com pressa | "Urgente: o Wi-Fi caiu antes da apresentação" | O *Perfil de resposta* com pressa: o Claude resolve, explicando cada passo, com a dívida no nível que o assunto pede (no lugar do modo urgente com dívida única) | Decidido |
+| Tarefa nova, com pressa | "Urgente: o Wi-Fi caiu antes da apresentação" | O *Perfil de resposta* com pressa: o Claude resolve direto, com explicação curta, e a dívida fica no nível que o assunto pede (no lugar do modo urgente com dívida única) | Decidido |
 | Tarefa já dominada | Um comando de git feito sozinho 3 vezes no mês | O Claude faz e explica (regras) | Coberto |
 | Escrever um texto | Um texto para um trabalho da faculdade | A skill `escrever-texto` (#1), com a escada de ajuda (seção *Escrever textos*) | Decidido |
 | Mensagem de commit ou issue | O commit de uma mudança no código | Um tipo de texto curto dentro da skill `escrever-texto`; na implementação acelerada, o Claude escreve | Decidido |
