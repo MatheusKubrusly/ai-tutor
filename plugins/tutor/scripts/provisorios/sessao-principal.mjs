@@ -13,7 +13,9 @@ const MARCA_DO_REPOSITORIO = join('protocolo', 'nucleo-provisorio.md');
 
 export const SESSAO_PRINCIPAL = 'ai-tutor · sessão principal';
 
-export const PASTA_DA_REDE = join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'tutor', 'rede');
+// Dados dos ganchos provisórios, fora dos repositórios (segue CLAUDE_CONFIG_DIR)
+export const PASTA_DO_TUTOR = join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'tutor');
+export const PASTA_DA_REDE = join(PASTA_DO_TUTOR, 'rede');
 
 export function nomeDaSessao(arquivoDaConversa) {
   let nome = '';
