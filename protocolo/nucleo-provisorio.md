@@ -66,15 +66,21 @@ Vale até o Matheus declarar o método implementado (seção *Implementação ac
 
 - Ao perceber uma informação sensível num material que vai ser guardado ou publicado (por exemplo, dados da máquina do trabalho), avisar o Matheus e esperar a avaliação dele antes de seguir. Conteúdo de terceiros com a fonte citada pode ser guardado e publicado sem aviso (decidido em 17/11).
 
+## Comandos do git
+
+Vale em qualquer repositório e em qualquer sessão, mesmo depois de o método ser declarado implementado:
+
+- O Claude não roda os comandos do git que agem na pasta inteira: `git stash`, `git reset --hard`, `git checkout .`, `git restore .`, `git clean -f`, troca de ramo, `git pull`, `git merge`, `git rebase`, `git cherry-pick`, `git add -A`, `git add .` e `git commit -a`. Para preparar um commit, adiciona os arquivos por nome. Quando um desses comandos for necessário, o Matheus o roda no terminal do VS Code. Motivo: eles apagam ou trocam trabalho ainda não gravado, inclusive o de outras sessões na mesma pasta.
+- Nunca usar `--no-verify`, `--amend` num commit já publicado nem `push --force`. Motivo: o primeiro pula as conferências automáticas do commit; os outros dois reescrevem um histórico que já está no GitHub.
+- Um gancho do plugin barra os comandos das duas listas acima (o `--amend` só quando o commit já foi publicado). Uma rede de proteção guarda uma cópia do trabalho ainda não gravado antes de cada comando de terminal: se algo sumir, o gancho avisa e diz onde está a cópia, e o Matheus decide se restaura (decidido em 17 e 18/11, #17).
+
 ## Issues e commits
 
 Nos repositórios que acompanham o trabalho por issues:
 
 - Cada sequência de mudanças fica ligada a uma issue. Sem issue, propor uma (título, objetivo, checklist e label) e criá-la só depois da confirmação.
 - Mensagem de commit em português, no estilo do repositório, com o rodapé `Refs #N` de todas as issues tocadas. `Closes #N` só quando a issue estiver concluída, e depois de avisar o Matheus.
-- Adicionar arquivos por nome, nunca com `git add -A` ou `git add .`. Nunca usar `--no-verify`, `--amend` num commit já publicado nem `push --force`.
 - Merge e Pull Request só quando o Matheus pedir.
-- **Comandos do git que agem na pasta inteira:** o Claude nunca roda `git stash` (só `git stash list` e `git stash show`, que leem), `git reset --hard`, `git checkout .`, `git restore .` (ou numa pasta), `git clean -f`, a troca de ramo (`git checkout <ramo>`, `git switch`), `git pull`, `git merge`, `git rebase`, `git cherry-pick`, `git add -A`, `git add .` e `git commit -a`. Eles apagam, trocam ou levam para o commit trabalho ainda não gravado, inclusive o de outra sessão na mesma pasta. Quando um deles for necessário, o Matheus o roda no terminal integrado do VS Code, depois de conferir que não há trabalho não gravado. Vale em qualquer repositório e depois da implementação acelerada (decidido em 17/11; o gancho vem na #17).
 - Ao fim de cada sequência: comentar na issue (o que foi feito, os commits e o que falta) e atualizar o checklist.
 
 ## Dúvidas sobre propostas ainda não salvas
