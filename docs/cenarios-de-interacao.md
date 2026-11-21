@@ -66,7 +66,7 @@ Formas de sinalizar (levantamento para estudo; podem ser combinadas):
 
 | Forma | Como funciona | A favor | Contra |
 |---|---|---|---|
-| Palavra-chave no pedido | "rápido", "urgente", "aprofundar", "só quero saber" | Funciona em qualquer lugar, inclusive fora do Claude Code | Pode ser confundida com o uso comum da palavra ("explica rápido o que é..."); vale só para aquele pedido |
+| Expressão no pedido (decidido em 18/11, #3: sem lista fixa) | Qualquer expressão, como "rápido", "urgente", "quero aprofundar" ou "só quero saber"; o Claude interpreta pelo contexto, mostra numa linha o perfil que entendeu, e o Matheus corrige | Funciona em qualquer lugar, inclusive fora do Claude Code; não há lista para decorar | A interpretação pode errar, por exemplo em "explica rápido o que é..."; por isso a linha com o perfil entendido; vale só para aquele pedido |
 | Comando de barra por pedido | `/tutor:rapido <pergunta>` | Sem ambiguidade | Só onde o plugin chega |
 | Perfil que dura | `/tutor:perfil pressa` vale até ser trocado ou até a sessão acabar; um gancho lembra o perfil a cada mensagem, e a linha de estado o mostra ("Perfil: pressa · só saber") | Um sinal vale para vários pedidos e fica sempre à vista | Mais peças para construir (gancho e estado); risco de esquecer o perfil ligado |
 | Prefixo curto | Um símbolo combinado no começo do pedido (por exemplo, "»" para pressa) | Rápido de digitar | Fácil de esquecer o significado; outro ambiente não entende sem as regras |
@@ -210,14 +210,14 @@ Linhas de estado, legendas e avisos que aparecem nas ferramentas do método. O M
 2. **Desafio de tópico:** como identificar o desafio certo quando há vários pendentes em tópicos próximos.
 3. **Perfil por dispositivo:** para depois, com calma (o formato da declaração local e as regras de cada tipo de máquina).
 4. **Desenvolver código:** refinar as cinco situações, que ficaram como base.
-5. **Sinais:** a lista exata de palavras-chave e os nomes dos comandos (nas tarefas das regras definitivas, #3, e do plugin de estudo, #7).
+5. **Sinais:** os nomes dos comandos, na tarefa do plugin de estudo (#7). As palavras-chave foram decididas em 18/11 (#3): sem lista fixa, com o perfil entendido mostrado numa linha.
 6. **Comportamento padrão por perfil:** validar a tabela skill por skill, na tarefa de cada skill, e preencher o que está "a definir".
 7. **Textos fixos:** revisar com calma o formato e o texto dos elementos da seção *Textos fixos*. Não é urgente; o estilo definitivo (#11) é o lugar natural para fixá-los.
 
 ## Já decidido nesta árvore (16/11)
 
 - O Claude se adapta e nunca bloqueia: o padrão é o Matheus pôr a mão em tudo o que não domina, inclusive na parte mecânica e na estética; o atalho só existe com o sinal dele, e o sinal define um perfil de resposta, pela pressa e pelo interesse do momento.
-- Sinais adotados: palavra-chave, perfil que dura e comando por pedido.
+- Sinais adotados: expressão no pedido (sem lista fixa de palavras, 18/11), perfil que dura e comando por pedido.
 - A dúvida com pressa e a tarefa urgente são o mesmo mecanismo: o perfil com pressa.
 - Dívida de aprendizado em três níveis (alto, médio e baixo), proposto pelo Claude com o porquê e ajustável pelo Matheus; o que volta sobe de nível.
 - *Nunca só aceitar*, pelo perfil: previsão e pergunta de entendimento com tempo; revisão dirigida com pressa.
