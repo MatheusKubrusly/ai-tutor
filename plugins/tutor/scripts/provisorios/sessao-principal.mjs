@@ -1,7 +1,8 @@
 // Provisório, só para a implementação acelerada: o que os ganchos desta pasta têm em comum.
 // Reconhece a sessão principal pelo nome dado com /rename e o plano do método e a árvore de
-// cenários pelo conteúdo do repositório (a pasta que tem protocolo/nucleo-provisorio.md), e não
-// pelo nome da pasta, para valer em qualquer clone ou cópia de trabalho do git (worktree).
+// cenários pelo conteúdo do repositório (a pasta que tem protocolo/nucleo.md, o núcleo definitivo,
+// que fica depois de o provisório ser apagado na #3), e não pelo nome da pasta, para valer em
+// qualquer clone ou cópia de trabalho do git (worktree).
 // Sai do plugin, junto com o resto desta pasta, quando o Matheus declarar o método implementado.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
 const NOMES = ['plano-do-metodo.md', 'cenarios-de-interacao.md'];
-const MARCA_DO_REPOSITORIO = join('protocolo', 'nucleo-provisorio.md');
+const MARCA_DO_REPOSITORIO = join('protocolo', 'nucleo.md');
 
 export const SESSAO_PRINCIPAL = 'ai-tutor · sessão principal';
 

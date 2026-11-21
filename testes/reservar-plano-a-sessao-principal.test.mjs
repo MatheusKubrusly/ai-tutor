@@ -11,14 +11,14 @@ const APROVACAO = fileURLToPath(new URL('../plugins/tutor/scripts/pedir-aprovaca
 const base = mkdtempSync(join(tmpdir(), 'reservar-plano-'));
 after(() => rmSync(base, { recursive: true, force: true }));
 
-// Um repositório do método se reconhece pelo núcleo provisório (na trava) e pelo marketplace do
+// Um repositório do método se reconhece pelo núcleo definitivo (na trava) e pelo marketplace do
 // plugin (no gancho de aprovação), e não pelo nome da pasta
 function repositorioFalso(...partes) {
   const raiz = join(base, ...partes);
   mkdirSync(join(raiz, 'docs'), { recursive: true });
   mkdirSync(join(raiz, 'protocolo'), { recursive: true });
   mkdirSync(join(raiz, '.claude-plugin'), { recursive: true });
-  writeFileSync(join(raiz, 'protocolo', 'nucleo-provisorio.md'), '');
+  writeFileSync(join(raiz, 'protocolo', 'nucleo.md'), '');
   writeFileSync(join(raiz, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'ai-tutor' }));
   return raiz;
 }
