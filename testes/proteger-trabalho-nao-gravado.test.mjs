@@ -93,6 +93,8 @@ test('as leituras e os comandos de rotina passam', () => {
     'git status',
     'git diff',
     'git log --oneline',
+    'git fetch',
+    'git fetch origin',
     'git restore --staged a.md',
     'git reset a.md',
     'git add a.md',
