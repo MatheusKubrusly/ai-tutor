@@ -1,5 +1,5 @@
 {
   "name": "tutor",
   "description": "Método de aprendizado com IA. Por enquanto: pede aprovação antes de editar um plano ou as regras do método, bloqueia a edição de arquivos por script, protege o trabalho ainda não gravado dos comandos do git que o apagam, reserva o plano do método e a árvore de cenários à sessão principal e avisa as sessões abertas quando o núcleo muda (provisórios, na implementação acelerada), registra os comandos do Claude e aplica o estilo de resposta Aprendiz.",
-  "version": "0.8.1"
+  "version": "0.8.2"
 }

@@ -2,8 +2,7 @@
 // Provisório, só para a implementação acelerada: reserva o plano do método e a árvore de
 // cenários à sessão principal ("ai-tutor · sessão principal"), como pede o núcleo provisório
 // ("Várias sessões na mesma pasta"). As outras sessões propõem as mudanças por comentário na issue.
-// Lê o comando antes de ele rodar e barra os casos conhecidos; a rede de proteção
-// (rede-do-plano.mjs) pega o que passar por aqui.
+// Lê o comando antes de ele rodar e barra os casos conhecidos.
 // Nos repositórios do método, também reserva à sessão principal o git push; nela, o push pede
 // aprovação e mostra os commits que vão subir, para o Matheus conferir o aval da revisão.
 // Sai do plugin, junto com o resto desta pasta e os blocos dela em hooks/hooks.json, quando o
