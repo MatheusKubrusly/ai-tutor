@@ -6,18 +6,34 @@
 
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const pastaDeConfiguracao = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const pastaDosPlanos = join(pastaDeConfiguracao, 'plans') + sep;
-// O plano do método, a árvore de cenários e as regras, no repositório ai-tutor
-const ARQUIVOS_DO_METODO = /[\\/]ai-tutor[\\/](docs[\\/](plano-do-metodo|cenarios-de-interacao)\.md$|protocolo[\\/])/;
+// O plano do método, a árvore de cenários e as regras, a partir da raiz do repositório ai-tutor
+const ARQUIVOS_DO_METODO = /^(docs[\\/](plano-do-metodo|cenarios-de-interacao)\.md|protocolo[\\/].+)$/;
+
+// Raiz do repositório ai-tutor que contém o caminho: a pasta com o marketplace do plugin
+// (.claude-plugin/marketplace.json, de nome "ai-tutor"), e não a pasta chamada ai-tutor, para
+// valer em qualquer clone ou cópia de trabalho do git (worktree)
+function raizDoMetodo(caminho) {
+  for (let pasta = dirname(caminho); ; pasta = dirname(pasta)) {
+    try {
+      const marketplace = JSON.parse(readFileSync(join(pasta, '.claude-plugin', 'marketplace.json'), 'utf8'));
+      if (marketplace.name === 'ai-tutor') return pasta;
+    } catch {
+      // Sem o marketplace nesta pasta: sobe para a de cima
+    }
+    if (dirname(pasta) === pasta) return null;
+  }
+}
 
 try {
   const dados = JSON.parse(readFileSync(0, 'utf8'));
   const arquivo = resolve(dados.tool_input?.file_path ?? '');
+  const raiz = raizDoMetodo(arquivo);
 
-  if (arquivo.startsWith(pastaDosPlanos) || ARQUIVOS_DO_METODO.test(arquivo)) {
+  if (arquivo.startsWith(pastaDosPlanos) || (raiz && ARQUIVOS_DO_METODO.test(relative(raiz, arquivo)))) {
     const resposta = {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',

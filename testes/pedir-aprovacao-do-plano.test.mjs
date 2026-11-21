@@ -1,12 +1,23 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../plugins/tutor/scripts/pedir-aprovacao-do-plano.mjs', import.meta.url));
-const REPOSITORIO = join('/', 'repositorios', 'ai-tutor');
-const CONFIGURACAO = join('/', 'configuracao-falsa');
+const base = mkdtempSync(join(tmpdir(), 'pedir-aprovacao-'));
+after(() => rmSync(base, { recursive: true, force: true }));
+
+// O repositório se reconhece pelo marketplace do plugin, e não pelo nome da pasta
+function repositorioFalso(pasta, nomeDoMarketplace = 'ai-tutor') {
+  mkdirSync(join(pasta, '.claude-plugin'), { recursive: true });
+  writeFileSync(join(pasta, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: nomeDoMarketplace }));
+  return pasta;
+}
+const REPOSITORIO = repositorioFalso(join(base, 'ai-tutor'));
+const CONFIGURACAO = join(base, 'configuracao');
 
 function decisao(file_path) {
   const resultado = spawnSync(process.execPath, [SCRIPT], {
@@ -39,5 +50,21 @@ test('os demais arquivos não pedem aprovação', () => {
   ];
   for (const arquivo of arquivos) {
     assert.equal(decisao(arquivo), 'passa', arquivo);
+  }
+});
+
+test('o repositório é reconhecido pelo marketplace, e não pelo nome da pasta', () => {
+  const clone = repositorioFalso(join(base, 'clone-com-outro-nome'));
+  const worktree = repositorioFalso(join(REPOSITORIO, '.claude', 'worktrees', 'tarefa'));
+  for (const raiz of [clone, worktree]) {
+    assert.equal(decisao(join(raiz, 'docs', 'plano-do-metodo.md')), 'ask', raiz);
+    assert.equal(decisao(join(raiz, 'docs', 'cenarios-de-interacao.md')), 'ask', raiz);
+    assert.equal(decisao(join(raiz, 'protocolo', 'nucleo.md')), 'ask', raiz);
+  }
+  const semMarketplace = join(base, 'sem-marketplace', 'ai-tutor');
+  mkdirSync(join(semMarketplace, 'docs'), { recursive: true });
+  const outroMarketplace = repositorioFalso(join(base, 'outro-plugin'), 'outro');
+  for (const raiz of [semMarketplace, outroMarketplace]) {
+    assert.equal(decisao(join(raiz, 'docs', 'plano-do-metodo.md')), 'passa', raiz);
   }
 });
