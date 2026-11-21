@@ -3,7 +3,8 @@
 // cenários à sessão principal ("ai-tutor · sessão principal"), como pede o núcleo provisório
 // ("Várias sessões na mesma pasta"). As outras sessões propõem as mudanças por comentário na issue.
 // Lê o comando antes de ele rodar e barra os casos conhecidos.
-// Nos repositórios do método, também reserva à sessão principal o git push; nela, o push pede
+// Nos repositórios do método, também reserva à sessão principal o git push no main (as outras
+// sessões podem publicar um ramo próprio, como o da worktree da issue); na principal, o push pede
 // aprovação e mostra os commits que vão subir, para o Matheus conferir o aval da revisão.
 // Sai do plugin, junto com o resto desta pasta e os blocos dela em hooks/hooks.json, quando o
 // Matheus declarar o método implementado.
@@ -133,10 +134,27 @@ function pushNoComando(comando, pastaInicial) {
     if (palavras[0]?.texto !== 'git') continue;
     const { pasta, subcomando, argumentos } = semOpcoesDoGit(palavras, pastaDoComando);
     if (subcomando !== 'push' || !raizes(pasta).length) continue;
-    const posicionais = argumentos.map(({ texto }) => texto).filter((texto) => !texto.startsWith('-'));
-    return { trecho: palavras.map(({ texto }) => texto).join(' '), pasta, posicionais };
+    const textos = argumentos.map(({ texto }) => texto);
+    const posicionais = textos.filter((texto) => !texto.startsWith('-'));
+    const opcoes = textos.filter((texto) => texto.startsWith('-'));
+    return { trecho: palavras.map(({ texto }) => texto).join(' '), pasta, posicionais, opcoes };
   }
   return null;
+}
+
+// Ramos do remoto que o push altera; null quando não dá para saber (--all, --mirror, ou o ramo
+// atual desconhecido)
+function ramosDeDestino({ pasta, posicionais, opcoes }) {
+  if (opcoes.some((opcao) => /^--(all|mirror|branches)$/.test(opcao))) return null;
+  const ramoAtual = git(pasta, 'rev-parse', '--abbrev-ref', 'HEAD');
+  const refspecs = posicionais.slice(1);
+  if (!refspecs.length) return ramoAtual && ramoAtual !== 'HEAD' ? [ramoAtual] : null;
+  const ramos = refspecs.map((refspec) => {
+    const [origem, destino] = refspec.replace(/^\+/, '').split(':');
+    const ramo = (destino ?? origem).replace(/^refs\/heads\//, '');
+    return ramo === 'HEAD' || ramo === '' ? ramoAtual : ramo;
+  });
+  return ramos.every((ramo) => ramo && ramo !== 'HEAD') ? ramos : null;
 }
 
 const git = (pasta, ...argumentos) => {
@@ -155,7 +173,12 @@ function commitsQueSobem({ pasta, posicionais }) {
 }
 
 const REGRA_DO_PLANO = { oQue: 'altera o plano do método e a árvore de cenários', depois: 'Proponha a mudança por comentário na issue da tarefa.' };
-const REGRA_DO_PUSH = { oQue: 'faz push, e só dos commits que a revisão conferiu', depois: 'Faça o commit sem push e avise na issue da tarefa.' };
+const REGRA_DO_PUSH = {
+  oQue: 'faz push no main, e só dos commits que a revisão conferiu',
+  depois: 'Faça o commit e avise na issue da tarefa; o push de um ramo próprio (que não seja o main), como o da worktree da issue, é permitido.',
+};
+// Ramos que só a sessão principal publica
+const RAMOS_DA_PRINCIPAL = new Set(['main']);
 
 function negar(oQue, nome, regra = REGRA_DO_PLANO) {
   const sessao = nome ? `se chama "${nome}"` : 'não tem nome (ou o arquivo da conversa não pôde ser lido)';
@@ -199,8 +222,10 @@ try {
   const push = dados.tool_name === 'Bash' ? pushNoComando(dados.tool_input?.command ?? '', pastaInicial) : null;
   if (push) {
     const nome = nomeDaSessao(dados.transcript_path ?? '');
-    if (nome !== SESSAO_PRINCIPAL) negar(`O comando \`${push.trecho}\` foi barrado`, nome, REGRA_DO_PUSH);
-    pedirAprovacaoDoPush(push);
+    if (nome === SESSAO_PRINCIPAL) pedirAprovacaoDoPush(push);
+    // Fora da principal, o push de um ramo próprio passa; no main (ou para um destino desconhecido), não
+    const ramos = ramosDeDestino(push);
+    if (!ramos || ramos.some((ramo) => RAMOS_DA_PRINCIPAL.has(ramo))) negar(`O comando \`${push.trecho}\` foi barrado`, nome, REGRA_DO_PUSH);
   }
 } catch {
   // Se a entrada do Claude Code não puder ser lida, não há o que conferir: segue o fluxo normal

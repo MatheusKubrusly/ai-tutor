@@ -199,10 +199,11 @@ test('o repositório é reconhecido pelo conteúdo, e não pelo nome da pasta', 
   assert.equal(decisao(CONVERSAS.area, 'Edit', { file_path: join(semNucleo, 'docs', 'plano-do-metodo.md') }), 'passa');
 });
 
-// Um repositório do método com git, um remoto falso (o papel do GitHub), um commit publicado e dois locais
-function repositorioComGit() {
-  const raiz = repositorioFalso('com-git');
-  const remoto = join(base, 'remoto.git');
+// Um repositório do método com git, um remoto falso (o papel do GitHub), um commit publicado e dois
+// locais; com um ramo, os commits locais ficam nele
+function repositorioComGit(nome = 'com-git', ramo = null) {
+  const raiz = repositorioFalso(nome);
+  const remoto = join(base, `${nome}-remoto.git`);
   const autor = { GIT_AUTHOR_NAME: 'Teste', GIT_AUTHOR_EMAIL: 'teste@exemplo.com', GIT_COMMITTER_NAME: 'Teste', GIT_COMMITTER_EMAIL: 'teste@exemplo.com' };
   const git = (...argumentos) => {
     const resultado = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...argumentos], {
@@ -219,7 +220,10 @@ function repositorioComGit() {
     writeFileSync(join(raiz, `${mensagem}.md`), mensagem);
     git('add', `${mensagem}.md`);
     git('commit', '-q', '-m', mensagem);
-    if (mensagem === 'primeiro') git('push', '-q', 'origin', 'main');
+    if (mensagem === 'primeiro') {
+      git('push', '-q', 'origin', 'main');
+      if (ramo) git('checkout', '-q', '-b', ramo);
+    }
   }
   return raiz;
 }
@@ -230,10 +234,24 @@ test('fora da sessão principal, o git push é barrado nos repositórios do mét
     assert.equal(decisao(CONVERSAS.area, 'Bash', { command }), 'deny', command);
     assert.equal(decisao(CONVERSAS.semNome, 'Bash', { command }), 'deny', command);
   }
-  assert.match(rodar(CONVERSAS.area, 'Bash', { command: 'git push' }).permissionDecisionReason, /só a sessão principal .* faz push.*Faça o commit sem push/);
+  assert.match(rodar(CONVERSAS.area, 'Bash', { command: 'git push' }).permissionDecisionReason, /só a sessão principal .* faz push no main.*ramo próprio/);
   const outroProjeto = join(base, 'outro-projeto');
   mkdirSync(outroProjeto, { recursive: true });
   assert.equal(decisao(CONVERSAS.area, 'Bash', { command: 'git push' }, SCRIPT, outroProjeto), 'passa');
+});
+
+test('fora da sessão principal, o push do ramo da própria issue passa, e o push no main continua barrado', () => {
+  const noRamo = repositorioComGit('ramo-da-issue', 'issue-19');
+  for (const command of ['git push', 'git push -u origin issue-19', 'git push origin HEAD', 'git push origin issue-19:issue-19']) {
+    assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noRamo), 'passa', command);
+  }
+  for (const command of ['git push origin main', 'git push origin issue-19:main', 'git push origin HEAD:refs/heads/main', 'git push --all origin']) {
+    assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noRamo), 'deny', command);
+  }
+  const noMain = repositorioComGit('no-main');
+  for (const command of ['git push', 'git push origin HEAD']) {
+    assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noMain), 'deny', command);
+  }
 });
 
 test('na sessão principal, o git push pede aprovação e mostra os commits que vão subir', () => {
