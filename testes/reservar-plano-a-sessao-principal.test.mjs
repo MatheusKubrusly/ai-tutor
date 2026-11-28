@@ -242,14 +242,15 @@ test('fora da sessão principal, o git push é barrado nos repositórios do mét
 
 test('fora da sessão principal, o push do ramo da própria issue passa, e o push no main continua barrado', () => {
   const noRamo = repositorioComGit('ramo-da-issue', 'issue-19');
-  for (const command of ['git push', 'git push -u origin issue-19', 'git push origin HEAD', 'git push origin issue-19:issue-19']) {
+  for (const command of ['git push', 'git push -u origin issue-19', 'git push origin HEAD', 'git push origin @', 'git push origin issue-19:issue-19']) {
     assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noRamo), 'passa', command);
   }
-  for (const command of ['git push origin main', 'git push origin issue-19:main', 'git push origin HEAD:refs/heads/main', 'git push --all origin']) {
+  const noMainPorOutroNome = ['git push origin @:main', "git push origin 'refs/heads/*'", "git push origin 'refs/heads/*:refs/heads/*'"];
+  for (const command of ['git push origin main', 'git push origin issue-19:main', 'git push origin HEAD:refs/heads/main', 'git push --all origin', ...noMainPorOutroNome]) {
     assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noRamo), 'deny', command);
   }
   const noMain = repositorioComGit('no-main');
-  for (const command of ['git push', 'git push origin HEAD']) {
+  for (const command of ['git push', 'git push origin HEAD', 'git push origin @']) {
     assert.equal(decisao(CONVERSAS.area, 'Bash', { command }, SCRIPT, noMain), 'deny', command);
   }
 });

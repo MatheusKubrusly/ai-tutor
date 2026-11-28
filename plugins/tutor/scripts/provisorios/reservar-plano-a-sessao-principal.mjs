@@ -149,10 +149,13 @@ function ramosDeDestino({ pasta, posicionais, opcoes }) {
   const ramoAtual = git(pasta, 'rev-parse', '--abbrev-ref', 'HEAD');
   const refspecs = posicionais.slice(1);
   if (!refspecs.length) return ramoAtual && ramoAtual !== 'HEAD' ? [ramoAtual] : null;
+  // Um padrão com * manda vários ramos, inclusive o main: destino desconhecido
+  if (refspecs.some((refspec) => refspec.includes('*'))) return null;
   const ramos = refspecs.map((refspec) => {
     const [origem, destino] = refspec.replace(/^\+/, '').split(':');
     const ramo = (destino ?? origem).replace(/^refs\/heads\//, '');
-    return ramo === 'HEAD' || ramo === '' ? ramoAtual : ramo;
+    // O @ é outro nome do HEAD no git
+    return ramo === 'HEAD' || ramo === '@' || ramo === '' ? ramoAtual : ramo;
   });
   return ramos.every((ramo) => ramo && ramo !== 'HEAD') ? ramos : null;
 }
